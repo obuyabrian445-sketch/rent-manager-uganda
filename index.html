@@ -261,8 +261,13 @@
         <h3>Login</h3>
         <input type="email" id="loginEmail" placeholder="Email address">
         <input type="password" id="loginPassword" placeholder="Password">
-        <button type="button" onclick="loginUser()">Login</button>
-        <p>
+        <button onclick="loginUser()">Login</button>
+
+<p>
+    <a href="#" onclick="forgotPassword(); return false;">
+        Forgot Password?
+    </a>
+</p>
             Don't have an account?
             <a href="#" onclick="showRegister(); return false;">Register</a>
         </p>
@@ -2327,9 +2332,35 @@ async function loginUser() {
         return;
     }
 
+    
     showDashboard();
 }
+
+async function forgotPassword() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const message = document.getElementById("authMessage");
+
+    if (!email) {
+        message.textContent = "Please enter your email address first.";
+        return;
+    }
+
+    message.textContent = "Sending password reset email...";
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    message.textContent = "Password reset instructions have been sent to your email.";
+}
+
 async function logoutUser() {
+
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
