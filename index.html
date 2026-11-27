@@ -260,6 +260,41 @@ const supabaseClient = window.supabase.createClient(
 
 <body>
 
+<div id="authScreen" class="container">
+    <h2>Rent Manager Uganda</h2>
+    <p>Sign in or create your property management account.</p>
+
+    <div id="loginForm">
+        <h3>Login</h3>
+        <input type="email" id="loginEmail" placeholder="Email address">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button type="button" onclick="loginUser()">Login</button>
+        <p>
+            Don't have an account?
+            <a href="#" onclick="showRegister(); return false;">Register</a>
+        </p>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+        <h3>Create Account</h3>
+        <input type="text" id="registerName" placeholder="Full name">
+        <input type="email" id="registerEmail" placeholder="Email address">
+        <input type="password" id="registerPassword" placeholder="Password (at least 6 characters)">
+        <button type="button" onclick="registerUser()">Create Account</button>
+        <p>
+            Already registered?
+            <a href="#" onclick="showLogin(); return false;">Login</a>
+        </p>
+    </div>
+
+    <p id="authMessage"></p>
+</div>
+
+<div id="appDashboard" style="display:none;">
+<button type="button" onclick="logoutUser()">
+    Logout
+</button>
+
 <header>
     <h1>Rent Manager Uganda</h1>
     <p>Property &amp; Rent Management System</p>
@@ -408,6 +443,7 @@ const supabaseClient = window.supabase.createClient(
 <footer>
     <p>&copy; 2026 Rent Manager Uganda</p>
 </footer>
+    </div>
 
 <script>
 "use strict";
@@ -2210,11 +2246,132 @@ function displayLeases() {
             "<p class=\"empty\">No rent reminders at this time.</p>";
     }
 }
+   
+// ===============================
+// USER AUTHENTICATION
+// ===============================
+
+function showLogin() {
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("registerForm").style.display = "none";
+    document.getElementById("authMessage").textContent = "";
+}
+
+function showRegister() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+    document.getElementById("authMessage").textContent = "";
+}
+
+function showDashboard() {
+    document.getElementById("authScreen").style.display = "none";
+    document.getElementById("appDashboard").style.display = "block";
+    loadDashboard();
+}
+
+function showAuthScreen() {
+    document.getElementById("authScreen").style.display = "block";
+    document.getElementById("appDashboard").style.display = "none";
+}
+
+async function registerUser() {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    const message = document.getElementById("authMessage");
+
+    if (!name || !email || password.length < 6) {
+        message.textContent = "Enter your name, a valid email and a password of at least 6 characters.";
+        return;
+    }
+
+    message.textContent = "Creating your account...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: {
+                full_name: name
+            }
+        }
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        showDashboard();
+    } else {
+        message.textContent = "Registration successful. Please check your email to confirm your account, then log in.";
+        showLogin();
+    }
+}
+
+async function loginUser() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("authMessage");
+
+    if (!email || !password) {
+        message.textContent = "Please enter your email and password.";
+        return;
+    }
+
+    message.textContent = "Logging in...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    showDashboard();
+}
+async function logoutUser() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Logout failed: " + error.message);
+        return;
+    }
+
+    showAuthScreen();
+}
+async function initAuth() {
+    showAuthScreen();
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        document.getElementById("authMessage").textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        showDashboard();
+    }
+}
+
+supabaseClient.auth.onAuthStateChange(function(event, session) {
+    if (event === "SIGNED_OUT") {
+        showAuthScreen();
+    }
+});
+
     /* =========================================================
    START APPLICATION
    ========================================================= */
 
-loadDashboard();
+initAuth();
 
    
 // EXPENSE TRACKING
