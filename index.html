@@ -2367,7 +2367,10 @@ async function forgotPassword() {
     message.textContent = "Sending password reset email...";
 
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin
+        redirectTo: window.location.origin +
+    (window.location.hostname === "localhost"
+        ? "/"
+        : "/rent-manager-uganda/")
     });
 
     if (error) {
