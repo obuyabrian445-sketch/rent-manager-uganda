@@ -2421,6 +2421,15 @@ async function updatePassword() {
 
     showAuthScreen();
 }
+
+function showResetPasswordScreen() {
+    showAuthScreen();
+
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "none";
+    document.getElementById("resetPasswordForm").style.display = "block";
+}
+
 async function initAuth() {
     showAuthScreen();
 
@@ -2431,15 +2440,24 @@ async function initAuth() {
         return;
     }
 
-    if (data.session) {
+    const isRecoveryLink =
+        window.location.hash.includes("type=recovery");
+
+    if (data.session && !isRecoveryLink) {
         showDashboard();
     }
 }
 
 supabaseClient.auth.onAuthStateChange(function(event, session) {
+
+    if (event === "PASSWORD_RECOVERY") {
+        showResetPasswordScreen();
+    }
+
     if (event === "SIGNED_OUT") {
         showAuthScreen();
     }
+
 });
 
     /* =========================================================
