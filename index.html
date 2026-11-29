@@ -273,6 +273,25 @@
         </p>
     </div>
 
+    </div>
+
+    <!-- RESET PASSWORD FORM -->
+    <div id="resetPasswordForm" style="display:none;">
+        <h3>Choose a New Password</h3>
+
+        <input type="password" id="newPassword"
+            placeholder="Enter new password">
+
+        <input type="password" id="confirmPassword"
+            placeholder="Confirm new password">
+
+        <button onclick="updatePassword()">Save New Password</button>
+
+        <p id="resetMessage"></p>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+
     <div id="registerForm" style="display:none;">
         <h3>Create Account</h3>
         <input type="text" id="registerName" placeholder="Full name">
