@@ -2387,6 +2387,38 @@ async function logoutUser() {
         return;
     }
 
+async function updatePassword() {
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("resetMessage");
+
+    if (!newPassword || !confirmPassword) {
+        message.textContent = "Please fill in both password fields.";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    message.textContent = "Updating password...";
+
+    const { error } = await supabaseClient.auth.updateUser({
+        password: newPassword
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    message.textContent = "Password updated successfully! You can now log in.";
+
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+}
+
     showAuthScreen();
 }
 async function initAuth() {
